@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تانغو — متجر الهواتف والإكسسوارات | Tango Mobile Store Syria</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Cairo:wght@400;600;700;900&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  /* ============ DESIGN TOKENS (red theme) ============ */
+  :root{
+    --bg-primary:#FFFFFF;
+    --bg-secondary:#F5F5F5;
+    --bg-image:#F2F2F2;
+    --bg-circle:#F0F0F0;
+
+    --text-primary:#1A1A1A;
+    --text-secondary:#555555;
+    --text-muted:#888888;
+    --text-inverse:#FFFFFF;
+
+    --accent:#E11D2A;          /* tango red */
+    --accent-hover:#B3141F;
+    --accent-soft:#FCE7E9;
+    --badge-hot:#E11D2A;
+    --badge-new:#1A1A1A;
+    --badge-soldout:#1A1A1A;
+
+    --border-light:#E8E8E8;
+    --border-medium:#D0D0D0;
+
+    --price-current:#1A1A1A;
+    --price-original:#AAAAAA;
+    --price-sale:#E11D2A;
+    --star:#F5A623;
+
+    --container:1280px;
+    --display:'Anton', Impact, sans-serif;
+    --head:'Cairo', system-ui, sans-serif;
+    --body:'Tajawal','Cairo', system-ui, sans-serif;
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:var(--body);
+    color:var(--text-primary);
+    background:var(--bg-primary);
+    -webkit-font-smoothing:antialiased;
+    line-height:1.7;
+  }
+  img{display:block;max-width:100%}
+  a{color:inherit;text-decoration:none}
+  button{font-family:inherit;cursor:pointer;border:none;background:none}
+  h1,h2,h3{font-family:var(--head)}
+  .container{max-width:var(--container);margin:0 auto;padding:0 32px}
+
+  /* ============ ANNOUNCEMENT BAR ============ */
+  .announce{
+    background:var(--accent);color:#fff;
+    font-size:13px;font-weight:600;text-align:center;
+    padding:8px 16px;
+  }
+  .announce strong{font-weight:700}
+
+  /* ============ NAVBAR ============ */
+  .navbar{
+    position:sticky;top:0;z-index:50;
+    background:var(--bg-primary);
+    border-bottom:1px solid var(--border-light);
+  }
+  .nav-inner{
+    height:64px;
+    display:flex;align-items:center;justify-content:space-between;gap:24px;
+  }
+  .logo{
+    font-family:var(--display);
+    font-size:26px;letter-spacing:.04em;line-height:1;
+    display:flex;align-items:center;gap:6px;direction:ltr;
+  }
+  .logo .dot{color:var(--accent)}
+  .nav-links{display:flex;gap:28px;list-style:none}
+  .nav-links a{
+    font-family:var(--head);
+    font-size:15px;font-weight:600;color:var(--text-primary);
+    position:relative;padding:4px 0;transition:color .2s;
+  }
+  .nav-links a::after{
+    content:"";position:absolute;inset-inline-start:0;bottom:-2px;height:2px;width:0;
+    background:var(--accent);transition:width .25s ease;
+  }
+  .nav-links a:hover{color:var(--accent)}
+  .nav-links a:hover::after{width:100%}
+  .nav-util{display:flex;align-items:center;gap:16px}
+  .nav-util .icon-btn{color:var(--text-primary);display:flex;position:relative;transition:color .2s}
+  .nav-util .icon-btn:hover{color:var(--accent)}
+  .nav-util svg{width:22px;height:22px;stroke-width:1.7}
+  .cart-badge{
+    position:absolute;top:-6px;inset-inline-end:-7px;
+    background:var(--accent);color:#fff;
+    font-size:9px;font-weight:700;
+    min-width:16px;height:16px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;padding:0 3px;direction:ltr;
+  }
+  .login-link{font-size:14px;font-weight:600;display:flex;align-items:center;gap:6px}
+
+  /* hamburger button (hidden on desktop) */
+  .hamburger{
+    display:none;flex-direction:column;justify-content:center;gap:5px;
+    width:40px;height:40px;color:var(--text-primary);
+  }
+  .hamburger span{
+    display:block;width:24px;height:2px;background:currentColor;border-radius:2px;
+    margin-inline:auto;transition:transform .3s ease,opacity .2s ease;
+  }
+  body.menu-open .hamburger span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+  body.menu-open .hamburger span:nth-child(2){opacity:0}
+  body.menu-open .hamburger span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+
+  /* mobile slide-in drawer (anchored to physical right; transforms are not RTL-flipped) */
+  .mobile-menu{
+    position:fixed;top:0;right:0;z-index:70;
+    width:min(80vw,320px);height:100dvh;background:var(--bg-primary);
+    box-shadow:-8px 0 30px rgba(0,0,0,.18);
+    transform:translateX(100%);transition:transform .35s cubic-bezier(.4,0,.2,1);
+    display:flex;flex-direction:column;padding:22px;overflow-y:auto;
+  }
+  body.menu-open .mobile-menu{transform:translateX(0)}
+  .mobile-menu .mm-head{
+    display:flex;align-items:center;justify-content:space-between;
+    padding-bottom:18px;margin-bottom:8px;border-bottom:1px solid var(--border-light);
+  }
+  .mobile-menu .logo{font-size:24px}
+  .mm-close{width:38px;height:38px;color:var(--text-primary);display:flex;align-items:center;justify-content:center}
+  .mm-close svg{width:24px;height:24px;stroke-width:2}
+  .mobile-menu nav a{
+    display:block;font-family:var(--head);font-size:18px;font-weight:600;
+    color:var(--text-primary);padding:14px 4px;border-bottom:1px solid var(--border-light);
+    transition:color .2s,padding-inline-start .2s;
+  }
+  .mobile-menu nav a:hover{color:var(--accent);padding-inline-start:8px}
+  .mm-cta{margin-top:auto;padding-top:20px;display:flex;flex-direction:column;gap:12px}
+  .mm-cta .btn-primary{text-align:center}
+  .mm-cta .mm-contact{font-size:13px;color:var(--text-muted);text-align:center}
+  .menu-overlay{
+    position:fixed;inset:0;z-index:65;background:rgba(0,0,0,.45);
+    opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s;
+  }
+  body.menu-open .menu-overlay{opacity:1;visibility:visible}
+  body.menu-open{overflow:hidden}
+
+  /* ============ HERO ============ */
+  .hero{position:relative;background:var(--bg-primary);overflow:hidden}
+  .hero-track{display:flex;transition:transform .6s cubic-bezier(.65,.05,.36,1);direction:ltr}
+  .hero-slide{
+    min-width:100%;
+    display:grid;grid-template-columns:58% 42%;
+    min-height:440px;direction:ltr;
+  }
+  .hero-image{position:relative;overflow:hidden;background:#11131a}
+  .hero-image img{width:100%;height:100%;object-fit:cover;opacity:.96}
+  .hero-image::after{
+    content:"";position:absolute;inset:0;
+    background:linear-gradient(90deg,rgba(0,0,0,.35),rgba(0,0,0,0) 55%);
+  }
+  .corner-badge{
+    position:absolute;inset-inline-end:0;bottom:0;z-index:3;
+    background:var(--accent);color:#fff;
+    font-size:11px;font-weight:700;letter-spacing:.04em;
+    padding:8px 16px;font-family:var(--head);
+  }
+  .hero-text{
+    padding:56px 48px;direction:rtl;text-align:right;
+    display:flex;flex-direction:column;justify-content:center;
+  }
+  .hero-eyebrow{
+    font-family:var(--head);
+    font-size:13px;font-weight:700;letter-spacing:.04em;
+    color:var(--accent);margin-bottom:14px;
+  }
+  .hero-title{
+    font-family:var(--head);font-weight:900;
+    font-size:clamp(40px,6vw,68px);line-height:1.05;
+    margin-bottom:16px;
+  }
+  .hero-title .brand{font-family:var(--display);color:var(--accent);letter-spacing:.03em}
+  .hero-desc{
+    font-size:15px;color:var(--text-secondary);
+    max-width:420px;margin-bottom:26px;margin-inline-start:auto;
+  }
+  .hero-cta{display:flex;align-items:center;gap:20px}
+  .hero-dots{
+    position:absolute;bottom:18px;inset-inline:0;
+    display:flex;justify-content:center;gap:9px;z-index:5;
+  }
+  .hero-dots button{
+    width:9px;height:9px;border-radius:50%;
+    border:1.5px solid #fff;background:transparent;transition:all .25s;
+  }
+  .hero-dots button.active{background:#fff;transform:scale(1.15)}
+  .hero-arrow{
+    position:absolute;top:50%;transform:translateY(-50%);
+    width:42px;height:42px;border-radius:50%;
+    background:rgba(255,255,255,.15);backdrop-filter:blur(4px);
+    color:#fff;display:flex;align-items:center;justify-content:center;
+    z-index:5;transition:background .2s;
+  }
+  .hero-arrow:hover{background:var(--accent)}
+  .hero-arrow.prev{inset-inline-start:18px}
+  .hero-arrow.next{inset-inline-end:calc(42% + 18px)}
+  .hero-arrow svg{width:20px;height:20px;stroke-width:2.2}
+
+  /* ============ BUTTONS ============ */
+  .btn-primary{
+    background:var(--accent);color:#fff;font-family:var(--head);
+    border-radius:4px;padding:12px 26px;
+    font-weight:700;font-size:14px;
+    transition:background .2s,transform .1s;
+  }
+  .btn-primary:hover{background:var(--accent-hover)}
+  .btn-primary:active{transform:translateY(1px)}
+  .btn-secondary{
+    color:var(--text-primary);font-family:var(--head);font-weight:600;font-size:14px;
+    position:relative;padding-bottom:2px;
+  }
+  .btn-secondary::after{
+    content:"";position:absolute;inset-inline-start:0;bottom:0;height:1.5px;width:0;
+    background:var(--accent);transition:width .25s;
+  }
+  .btn-secondary:hover{color:var(--accent)}
+  .btn-secondary:hover::after{width:100%}
+
+  /* ============ TRUST BAR ============ */
+  .trust{border-bottom:1px solid var(--border-light);background:var(--bg-primary)}
+  .trust-row{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;padding:26px 0}
+  .trust-item{display:flex;align-items:center;gap:12px;justify-content:center}
+  .trust-item svg{width:28px;height:28px;color:var(--accent);stroke-width:1.6;flex-shrink:0}
+  .trust-item .t-title{font-family:var(--head);font-weight:700;font-size:14px}
+  .trust-item .t-sub{font-size:12px;color:var(--text-muted)}
+
+  /* ============ CATEGORY ICONS ============ */
+  .categories{border-bottom:1px solid var(--border-light);padding:64px 0}
+  .cat-row{display:flex;justify-content:space-between;gap:16px;margin-top:36px}
+  .cat-item{
+    flex:1;display:flex;flex-direction:column;align-items:center;
+    text-align:center;cursor:pointer;transition:transform .2s;
+  }
+  .cat-item:hover{transform:translateY(-3px)}
+  .cat-circle{
+    width:84px;height:84px;border-radius:50%;
+    background:var(--bg-circle);overflow:hidden;
+    margin-bottom:10px;transition:box-shadow .2s;
+    border:2px solid transparent;
+  }
+  .cat-circle img{width:100%;height:100%;object-fit:cover}
+  .cat-item:hover .cat-circle{box-shadow:0 6px 18px rgba(225,29,42,.18);border-color:var(--accent)}
+  .cat-label{font-family:var(--head);font-size:14px;font-weight:700}
+  .cat-count{font-size:12px;color:var(--text-muted)}
+
+  /* ============ PRODUCT GRID ============ */
+  .products{padding:72px 0}
+  .section-head{text-align:center;margin-bottom:30px}
+  .section-eyebrow{
+    font-family:var(--head);font-size:13px;font-weight:700;
+    letter-spacing:.04em;color:var(--accent);
+  }
+  .section-title{font-size:32px;font-weight:900;line-height:1.2;margin:6px 0 6px}
+  .section-subtitle{font-size:14px;color:var(--text-muted);max-width:520px;margin:0 auto}
+  .tabs{
+    display:flex;justify-content:center;flex-wrap:wrap;gap:28px;margin-top:24px;
+    border-bottom:1px solid var(--border-light);
+  }
+  .tab{
+    font-family:var(--head);font-size:15px;font-weight:600;color:var(--text-muted);
+    padding:12px 2px;position:relative;transition:color .2s;
+  }
+  .tab::after{
+    content:"";position:absolute;inset-inline-start:0;bottom:-1px;height:2px;width:0;
+    background:var(--accent);transition:width .25s;
+  }
+  .tab.active{color:var(--text-primary);font-weight:700}
+  .tab.active::after{width:100%}
+  .tab:hover{color:var(--text-primary)}
+
+  .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:22px;margin-top:40px}
+  .card{background:var(--bg-primary);border-radius:4px;animation:fadeUp .45s ease both}
+  .card-img{
+    position:relative;aspect-ratio:3/4;
+    background:linear-gradient(135deg,#2a2d36,#15171d);
+    border-radius:8px;overflow:hidden;
+  }
+  .card-img img{
+    width:100%;height:100%;object-fit:cover;
+    transition:transform .45s ease;
+  }
+  .card-img .fallback{
+    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    font-family:var(--display);color:rgba(255,255,255,.5);font-size:34px;letter-spacing:.05em;
+  }
+  .card:hover .card-img{box-shadow:0 6px 20px rgba(0,0,0,.12)}
+  .card:hover .card-img img{transform:scale(1.07)}
+  .card-actions{
+    position:absolute;inset-inline-end:10px;bottom:10px;z-index:3;
+    display:flex;flex-direction:column;gap:8px;
+    opacity:0;transform:translateY(8px);transition:.3s;
+  }
+  .card:hover .card-actions{opacity:1;transform:none}
+  .card-actions button{
+    width:36px;height:36px;border-radius:50%;background:#fff;
+    color:var(--text-primary);display:flex;align-items:center;justify-content:center;
+    box-shadow:0 2px 8px rgba(0,0,0,.15);transition:.2s;
+  }
+  .card-actions button:hover{background:var(--accent);color:#fff}
+  .card-actions svg{width:17px;height:17px;stroke-width:1.8}
+
+  .badge{
+    position:absolute;top:10px;inset-inline-start:10px;z-index:4;
+    font-family:var(--head);font-size:10px;font-weight:700;color:#fff;letter-spacing:.03em;
+  }
+  .badge.hot{background:var(--badge-hot);width:34px;height:34px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center}
+  .badge.new{background:var(--badge-new);padding:4px 10px;border-radius:4px}
+  .badge.soldout{background:var(--badge-soldout);padding:4px 10px;border-radius:4px}
+  .card.is-sold .card-img img{opacity:.45}
+
+  .card-info{padding:12px 4px 4px}
+  .card-name{
+    font-family:var(--head);font-size:15px;font-weight:600;line-height:1.4;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+    overflow:hidden;min-height:42px;
+  }
+  .card-meta{font-size:12px;color:var(--text-muted);margin-top:2px}
+  .card-rating{display:flex;align-items:center;gap:5px;margin-top:6px}
+  .card-rating .stars{color:var(--star);font-size:13px;letter-spacing:1px;direction:ltr}
+  .card-rating .rcount{font-size:11px;color:var(--text-muted)}
+  .card-price{margin-top:9px;display:flex;align-items:baseline;gap:8px}
+  .price-now{font-size:16px;font-weight:700;color:var(--price-current);direction:ltr}
+  .price-was{font-size:13px;color:var(--price-original);text-decoration:line-through;direction:ltr}
+
+  @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+  /* ============ PROMO BANNER ============ */
+  .promo{
+    background:linear-gradient(125deg,#9e0f19 0%,#E11D2A 55%,#f5303f 100%);
+    color:#fff;position:relative;overflow:hidden;
+  }
+  .promo::before{
+    content:"";position:absolute;right:-130px;top:-130px;
+    width:460px;height:460px;border-radius:50%;background:rgba(255,255,255,.06);pointer-events:none;
+  }
+  .promo::after{
+    content:"";position:absolute;left:-70px;bottom:-90px;
+    width:300px;height:300px;border-radius:50%;background:rgba(0,0,0,.12);pointer-events:none;
+  }
+  .promo-inner{
+    padding:72px 0;
+    display:grid;grid-template-columns:1fr auto;
+    align-items:center;gap:56px;
+    position:relative;z-index:2;
+  }
+  .promo-badge{
+    display:inline-flex;align-items:center;gap:6px;
+    background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3);
+    border-radius:100px;padding:6px 16px;
+    font-family:var(--head);font-size:13px;font-weight:700;letter-spacing:.02em;
+    margin-bottom:18px;
+  }
+  .promo h2{
+    font-family:var(--head);font-size:clamp(26px,4vw,46px);
+    font-weight:900;line-height:1.12;margin-bottom:14px;
+  }
+  .promo h2 em{
+    font-style:normal;display:inline-block;
+    background:rgba(255,255,255,.22);border-radius:6px;padding:2px 10px;
+  }
+  .promo p{
+    font-size:16px;opacity:.9;max-width:520px;line-height:1.75;margin-bottom:30px;
+  }
+  .promo .btn-white{
+    display:inline-block;
+    background:#fff;color:var(--accent);font-family:var(--head);font-weight:700;
+    padding:14px 34px;border-radius:6px;font-size:16px;
+    transition:transform .18s,box-shadow .18s;white-space:nowrap;
+  }
+  .promo .btn-white:hover{transform:translateY(-3px);box-shadow:0 10px 28px rgba(0,0,0,.22)}
+  .promo-circle{
+    width:190px;height:190px;border-radius:50%;flex-shrink:0;
+    background:rgba(255,255,255,.13);border:3px solid rgba(255,255,255,.35);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;backdrop-filter:blur(6px);
+    box-shadow:0 0 0 12px rgba(255,255,255,.06);
+  }
+  .promo-pct{
+    font-family:var(--display);font-size:66px;line-height:1;letter-spacing:.02em;
+  }
+  .promo-off{
+    font-family:var(--head);font-size:16px;font-weight:700;
+    opacity:.88;letter-spacing:.06em;margin-top:4px;
+  }
+
+  /* ============ FOOTER ============ */
+  .footer{background:#15171d;color:#cfd2d8;padding:56px 0 0}
+  .footer-grid{
+    display:grid;grid-template-columns:2fr 1fr 1fr 1.4fr;gap:36px;
+    padding-bottom:40px;border-bottom:1px solid rgba(255,255,255,.08);
+  }
+  .footer .logo{color:#fff;font-size:28px;margin-bottom:14px}
+  .footer p{font-size:13px;line-height:1.8;color:#9aa0ab}
+  .footer h4{font-family:var(--head);color:#fff;font-size:15px;font-weight:700;margin-bottom:14px}
+  .footer ul{list-style:none}
+  .footer ul li{margin-bottom:9px}
+  .footer ul a{font-size:13px;color:#9aa0ab;transition:color .2s}
+  .footer ul a:hover{color:var(--accent)}
+  .footer .contact-item{display:flex;align-items:center;gap:10px;font-size:13px;margin-bottom:10px;color:#9aa0ab}
+  .footer .contact-item svg{width:17px;height:17px;color:var(--accent);flex-shrink:0}
+  .socials{display:flex;gap:12px;margin-top:14px}
+  .socials a{
+    width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.08);
+    display:flex;align-items:center;justify-content:center;transition:.2s;
+  }
+  .socials a:hover{background:var(--accent)}
+  .socials svg{width:17px;height:17px;color:#fff;stroke-width:1.7}
+  .footer-bottom{
+    display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;
+    padding:20px 0;font-size:12px;color:#717784;
+  }
+  .pay-icons{display:flex;gap:8px;align-items:center}
+  .pay-icons span{
+    background:#fff;color:#1A1A1A;font-family:var(--head);font-weight:700;font-size:10px;
+    padding:4px 8px;border-radius:3px;direction:ltr;
+  }
+
+  /* ============ RESPONSIVE ============ */
+  @media(max-width:1024px){
+    .grid{grid-template-columns:repeat(3,1fr)}
+    .nav-links{display:none}
+    .hamburger{display:flex}
+    .trust-row{grid-template-columns:repeat(2,1fr)}
+    .footer-grid{grid-template-columns:1fr 1fr}
+  }
+  @media(max-width:768px){
+    .container{padding:0 18px}
+    .nav-inner{height:58px}
+    .nav-util .login-link{display:none}      /* keep nav uncluttered; login lives in the drawer */
+    .nav-util{gap:14px}
+    .hero-slide{grid-template-columns:1fr;min-height:auto}
+    .hero-image{min-height:260px;order:-1}
+    .hero-text{padding:30px 20px;text-align:center;align-items:center}
+    .hero-desc{margin-inline:auto}
+    .hero-cta{justify-content:center}
+    .hero-arrow{display:none}                 /* swipe + dots on mobile */
+    .grid{grid-template-columns:repeat(2,1fr);gap:14px}
+    .trust-row{gap:14px}
+    .cat-row{flex-wrap:wrap;justify-content:center;gap:28px}
+    .cat-item{flex:0 0 28%}
+    .promo-inner{grid-template-columns:1fr;text-align:center;padding:52px 0;gap:32px}
+    .promo p{margin-inline:auto}
+    .promo-circle{margin:0 auto;width:150px;height:150px}
+    .promo-pct{font-size:52px}
+    .promo-off{font-size:14px}
+    .footer-grid{grid-template-columns:1fr;gap:26px}
+    .footer-bottom{flex-direction:column;text-align:center}
+  }
+  @media(max-width:420px){
+    .grid{grid-template-columns:1fr}
+    .cat-item{flex:0 0 40%}
+    .section-title{font-size:26px}
+  }
+</style>
+</head>
+<body>
+
+<!-- ANNOUNCEMENT -->
+<div class="announce">🚚 توصيل مجاني لكل المحافظات السورية للطلبات فوق <strong>$50</strong> — الدفع عند الاستلام متوفر</div>
+
+<!-- NAVBAR -->
+<header class="navbar">
+  <div class="container nav-inner">
+    <a href="#" class="logo">TANGO<span class="dot">.</span></a>
+    <nav>
+      <ul class="nav-links">
+        <li><a href="#">الرئيسية</a></li>
+        <li><a href="#products">المتجر</a></li>
+        <li><a href="#products">الهواتف</a></li>
+        <li><a href="#products">السماعات</a></li>
+        <li><a href="#products">الإكسسوارات</a></li>
+        <li><a href="#footer">تواصل معنا</a></li>
+      </ul>
+    </nav>
+    <div class="nav-util">
+      <button class="icon-btn" aria-label="Search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      </button>
+      <button class="icon-btn" aria-label="Wishlist">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 12 5 5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z"/></svg>
+      </button>
+      <button class="icon-btn" aria-label="Cart">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></svg>
+        <span class="cart-badge">3</span>
+      </button>
+      <a href="#" class="login-link">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+        دخول
+      </a>
+      <button class="hamburger" id="hamburger" aria-label="القائمة" aria-controls="mobileMenu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- MOBILE MENU -->
+<div class="menu-overlay" id="menuOverlay"></div>
+<aside class="mobile-menu" id="mobileMenu" aria-hidden="true">
+  <div class="mm-head">
+    <a href="#" class="logo">TANGO<span class="dot">.</span></a>
+    <button class="mm-close" id="mmClose" aria-label="إغلاق">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+  <nav>
+    <a href="#">الرئيسية</a>
+    <a href="#products">المتجر</a>
+    <a href="#products">الهواتف</a>
+    <a href="#products">السماعات</a>
+    <a href="#products">الإكسسوارات</a>
+    <a href="#footer">تواصل معنا</a>
+  </nav>
+  <div class="mm-cta">
+    <a href="#" class="btn-primary">تسجيل الدخول</a>
+    <span class="mm-contact">‎+963 11 123 4567 — توصيل لكل سوريا</span>
+  </div>
+</aside>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-track" id="heroTrack"></div>
+  <button class="hero-arrow prev" id="heroPrev" aria-label="Previous">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m15 18-6-6 6-6"/></svg>
+  </button>
+  <button class="hero-arrow next" id="heroNext" aria-label="Next">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m9 18 6-6-6-6"/></svg>
+  </button>
+  <div class="hero-dots" id="heroDots"></div>
+</section>
+
+<!-- TRUST BAR -->
+<section class="trust">
+  <div class="container trust-row">
+    <div class="trust-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M1 3h15v13H1zM16 8h4l3 3v5h-7"/><circle cx="5.5" cy="18.5" r="2"/><circle cx="18.5" cy="18.5" r="2"/></svg>
+      <div><div class="t-title">شحن سريع</div><div class="t-sub">خلال 24–48 ساعة</div></div>
+    </div>
+    <div class="trust-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z"/><path d="m9 12 2 2 4-4"/></svg>
+      <div><div class="t-title">ضمان رسمي</div><div class="t-sub">حتى سنتين</div></div>
+    </div>
+    <div class="trust-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+      <div><div class="t-title">دفع آمن</div><div class="t-sub">عند الاستلام أو بطاقة</div></div>
+    </div>
+    <div class="trust-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg>
+      <div><div class="t-title">منتجات أصلية</div><div class="t-sub">100% مضمونة</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- CATEGORIES -->
+<section class="categories">
+  <div class="container">
+    <div class="section-head" style="margin-bottom:0">
+      <p class="section-eyebrow">تسوّق بالفئة</p>
+      <h2 class="section-title">كل ما تحتاجه في مكان واحد</h2>
+    </div>
+    <div class="cat-row" id="catRow"></div>
+  </div>
+</section>
+
+<!-- PRODUCTS -->
+<section class="products" id="products">
+  <div class="container">
+    <div class="section-head">
+      <p class="section-eyebrow">عروض حصرية</p>
+      <h2 class="section-title">وصل حديثاً</h2>
+      <p class="section-subtitle">اكتشف أحدث الهواتف الذكية والإكسسوارات الأصلية بأفضل الأسعار في سوريا</p>
+      <div class="tabs" id="tabs">
+        <button class="tab active" data-cat="all">الكل</button>
+        <button class="tab" data-cat="phones">هواتف</button>
+        <button class="tab" data-cat="audio">سماعات</button>
+        <button class="tab" data-cat="watch">ساعات</button>
+        <button class="tab" data-cat="power">باور بانك</button>
+      </div>
+    </div>
+    <div class="grid" id="grid"></div>
+  </div>
+</section>
+
+<!-- PROMO BANNER -->
+<section class="promo">
+  <div class="container promo-inner">
+    <div class="promo-text">
+      <span class="promo-badge">🔥 عرض الأسبوع</span>
+      <h2>وفّر حتى <em>25%</em> على أفضل المنتجات</h2>
+      <p>تشكيلة مختارة من الهواتف الذكية والسماعات الأصلية بأسعار استثنائية. الكمية محدودة والعرض ساري حتى نهاية الأسبوع فقط.</p>
+      <a href="#products" class="btn-white">تسوّق العروض الآن</a>
+    </div>
+    <div class="promo-circle">
+      <span class="promo-pct">25%</span>
+      <span class="promo-off">خصم</span>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer" id="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="logo" style="font-family:var(--display)">TANGO<span style="color:var(--accent)">.</span></div>
+        <p>متجر تانغو للهواتف الذكية والإكسسوارات في سوريا. نوفّر أحدث الأجهزة الأصلية مع ضمان رسمي وتوصيل لكل المحافظات.</p>
+        <div class="socials">
+          <a href="https://www.instagram.com/tangomobilestore/" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></a>
+          <a href="#" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a>
+          <a href="#" aria-label="WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 21l2.2-5.3A8.5 8.5 0 1 1 21 11.5Z"/></svg></a>
+        </div>
+      </div>
+      <div>
+        <h4>المتجر</h4>
+        <ul>
+          <li><a href="#">الهواتف الذكية</a></li>
+          <li><a href="#">السماعات</a></li>
+          <li><a href="#">الساعات الذكية</a></li>
+          <li><a href="#">باور بانك</a></li>
+          <li><a href="#">الإكسسوارات</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>المساعدة</h4>
+        <ul>
+          <li><a href="#">سياسة الشحن</a></li>
+          <li><a href="#">الإرجاع والاستبدال</a></li>
+          <li><a href="#">الضمان</a></li>
+          <li><a href="#">الأسئلة الشائعة</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>تواصل معنا</h4>
+        <div class="contact-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 10c0 7-9 12-9 12s-9-5-9-12a9 9 0 0 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+          دمشق، الشعلان — سوريا
+        </div>
+        <div class="contact-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3-8.6A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.2a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2Z"/></svg>
+          ‎+963 940 404 035
+        </div>
+        <div class="contact-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>
+          info@tango.sy
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 تانغو — جميع الحقوق محفوظة.</span>
+      <div class="pay-icons">
+        <span>VISA</span><span>Mastercard</span><span>Cash</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ============ MOBILE MENU ============ */
+(function(){
+  const body = document.body;
+  const burger = document.getElementById('hamburger');
+  const menu = document.getElementById('mobileMenu');
+  const overlay = document.getElementById('menuOverlay');
+  const closeBtn = document.getElementById('mmClose');
+
+  function setMenu(open){
+    body.classList.toggle('menu-open', open);
+    burger.setAttribute('aria-expanded', open);
+    menu.setAttribute('aria-hidden', !open);
+  }
+  burger.addEventListener('click', () => setMenu(!body.classList.contains('menu-open')));
+  closeBtn.addEventListener('click', () => setMenu(false));
+  overlay.addEventListener('click', () => setMenu(false));
+  menu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setMenu(false)));
+  document.addEventListener('keydown', e => { if(e.key === 'Escape') setMenu(false); });
+  // auto-close if resized up to desktop
+  window.addEventListener('resize', () => { if(window.innerWidth > 1024) setMenu(false); });
+})();
+
+/* ============ IMAGE HELPER (real Pexels CDN photos) ============ */
+function px(id, w, h){
+  return `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=${w}&h=${h}`;
+}
+/* graceful fallback: if a photo fails to load, keep the dark gradient tile + brand letters */
+function imgErr(el){ el.style.display='none'; }
+
+/* ============ HERO SLIDES ============ */
+const heroSlides = [
+  {eyebrow:"تشكيلة 2026", title:'أحدث الهواتف من', brand:"TANGO", desc:"اكتشف مجموعتنا الجديدة من الهواتف الذكية الأصلية بأفضل الأسعار، مع ضمان رسمي وتوصيل سريع لكل أنحاء سوريا.", img:32912373, badge:"جديد"},
+  {eyebrow:"صوت نقي", title:'سماعات لاسلكية', brand:"PRO", desc:"تجربة صوت غامرة مع أحدث السماعات اللاسلكية. عزل ضوضاء، بطارية تدوم طويلاً، وتصميم أنيق يناسبك.", img:30981655, badge:"عرض"},
+  {eyebrow:"إكسسوارات وساعات", title:'أكمل تجربتك', brand:"SMART", desc:"ساعات ذكية، باور بانك، وإكسسوارات أصلية لكل أجهزتك. كل ما تحتاجه في مكان واحد.", img:2933604, badge:"مميّز"},
+];
+
+const track = document.getElementById('heroTrack');
+track.innerHTML = heroSlides.map(s => `
+  <div class="hero-slide">
+    <div class="hero-image">
+      <img src="${px(s.img,1100,820)}" alt="" loading="eager" onerror="imgErr(this)">
+      <span class="corner-badge">${s.badge}</span>
+    </div>
+    <div class="hero-text">
+      <p class="hero-eyebrow">${s.eyebrow}</p>
+      <h1 class="hero-title">${s.title}<br><span class="brand">${s.brand}</span></h1>
+      <p class="hero-desc">${s.desc}</p>
+      <div class="hero-cta">
+        <a href="#products" class="btn-primary">تسوّق الآن</a>
+        <a href="#products" class="btn-secondary">اكتشف المزيد</a>
+      </div>
+    </div>
+  </div>`).join('');
+
+/* ============ CATEGORIES ============ */
+const cats = [
+  {label:"هواتف ذكية", count:"٤٢ منتج", img:11934173},
+  {label:"سماعات",     count:"٢٨ منتج", img:3921827},
+  {label:"ساعات ذكية", count:"١٦ منتج", img:2933604},
+  {label:"باور بانك",  count:"١٩ منتج", img:10104318},
+  {label:"إكسسوارات",  count:"٥٦ منتج", img:5081398},
+];
+document.getElementById('catRow').innerHTML = cats.map(c => `
+  <div class="cat-item">
+    <div class="cat-circle"><img src="${px(c.img,180,180)}" alt="${c.label}" loading="lazy" onerror="imgErr(this)"></div>
+    <span class="cat-label">${c.label}</span>
+    <span class="cat-count">${c.count}</span>
+  </div>`).join('');
+
+/* ============ PRODUCTS ============ */
+const products = [
+  {name:"iPhone 15 Pro Max 256GB", meta:"Apple — Titanium", cat:"phones", img:30639091, price:1199, was:1299, rate:4.9, count:210, badge:"hot"},
+  {name:"Samsung Galaxy S24 Ultra", meta:"Samsung — 512GB",  cat:"phones", img:16442035, price:1099, was:null, rate:4.8, count:156, badge:null},
+  {name:"Xiaomi 14 Pro",            meta:"Xiaomi — 5G",      cat:"phones", img:11934173, price:749,  was:829,  rate:4.6, count:88,  badge:"new"},
+  {name:"iPhone 15 — جديد مغلق",     meta:"Apple — 128GB",    cat:"phones", img:32171277, price:999,  was:null, rate:4.7, count:74,  badge:null},
+  {name:"Realme 12 Pro+",           meta:"Realme — 256GB",   cat:"phones", img:29344083, price:389,  was:null, rate:4.5, count:63,  badge:null},
+  {name:"Samsung Galaxy A55",       meta:"Samsung — 5G",     cat:"phones", img:32335308, price:329,  was:369,  rate:4.4, count:120, badge:"hot"},
+
+  {name:"AirPods Pro 2",            meta:"Apple — USB-C",    cat:"audio",  img:3921827,  price:229,  was:259,  rate:4.9, count:302, badge:"hot"},
+  {name:"سماعات Tango Red Edition", meta:"TWS — عزل ضوضاء",  cat:"audio",  img:30981655, price:59,   was:null, rate:4.6, count:140, badge:"new"},
+  {name:"Galaxy Buds2 Pro",         meta:"Samsung — ANC",    cat:"audio",  img:16703772, price:149,  was:null, rate:4.7, count:95,  badge:null},
+  {name:"سماعات لاسلكية TWS",       meta:"Bluetooth 5.3",    cat:"audio",  img:16240420, price:39,   was:55,   rate:4.3, count:210, badge:null},
+
+  {name:"Apple Watch Series 9",     meta:"GPS — 45mm",       cat:"watch",  img:2933604,  price:399,  was:449,  rate:4.8, count:87,  badge:"hot"},
+
+  {name:"Power Bank 20000mAh",      meta:"شحن سريع 22.5W",   cat:"power",  img:10104318, price:35,   was:49,   rate:4.7, count:188, badge:"new"},
+  {name:"باور بانك بالطاقة الشمسية", meta:"Solar — 10000mAh", cat:"power",  img:518530,   price:29,   was:null, rate:4.2, count:64,  badge:null},
+];
+
+const grid = document.getElementById('grid');
+const stars = r => "★★★★★".slice(0, Math.round(r)) + "☆☆☆☆☆".slice(0, 5 - Math.round(r));
+const fmt = n => "$" + n.toLocaleString('en-US');
+
+function renderCard(p, i){
+  let badge = "";
+  if(p.badge === "hot")     badge = `<span class="badge hot">HOT</span>`;
+  if(p.badge === "new")     badge = `<span class="badge new">جديد</span>`;
+  if(p.badge === "soldout") badge = `<span class="badge soldout">نفذ</span>`;
+  return `
+  <article class="card ${p.badge==='soldout'?'is-sold':''}" style="animation-delay:${i*40}ms">
+    <div class="card-img">
+      ${badge}
+      <span class="fallback">TANGO</span>
+      <img src="${px(p.img,600,800)}" alt="${p.name}" loading="lazy" onerror="imgErr(this)">
+      <div class="card-actions">
+        <button aria-label="أضف للسلة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></svg></button>
+        <button aria-label="المفضلة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 12 5 5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z"/></svg></button>
+      </div>
+    </div>
+    <div class="card-info">
+      <h3 class="card-name">${p.name}</h3>
+      <p class="card-meta">${p.meta}</p>
+      <div class="card-rating">
+        <span class="stars">${stars(p.rate)}</span>
+        <span class="rcount">(${p.count})</span>
+      </div>
+      <div class="card-price">
+        <span class="price-now">${fmt(p.price)}</span>
+        ${p.was ? `<span class="price-was">${fmt(p.was)}</span>` : ''}
+      </div>
+    </div>
+  </article>`;
+}
+
+function render(cat){
+  const list = cat === "all" ? products : products.filter(p => p.cat === cat);
+  grid.innerHTML = list.map(renderCard).join('');
+}
+render("all");
+
+document.getElementById('tabs').addEventListener('click', e => {
+  const tab = e.target.closest('.tab');
+  if(!tab) return;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  tab.classList.add('active');
+  render(tab.dataset.cat);
+});
+
+/* ============ HERO CAROUSEL ============ */
+const slidesCount = track.children.length;
+const dotsWrap = document.getElementById('heroDots');
+let idx = 0, timer;
+for(let i=0;i<slidesCount;i++){
+  const b = document.createElement('button');
+  b.addEventListener('click', () => go(i));
+  dotsWrap.appendChild(b);
+}
+const dots = dotsWrap.children;
+function go(n){
+  idx = (n + slidesCount) % slidesCount;
+  track.style.transform = `translateX(-${idx*100}%)`;
+  [...dots].forEach((d,i) => d.classList.toggle('active', i === idx));
+  reset();
+}
+function reset(){ clearInterval(timer); timer = setInterval(() => go(idx+1), 5500); }
+document.getElementById('heroNext').addEventListener('click', () => go(idx+1));
+document.getElementById('heroPrev').addEventListener('click', () => go(idx-1));
+go(0);
+
+/* swipe support (mobile, where arrows are hidden) */
+let sx = 0;
+track.addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, {passive:true});
+track.addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - sx;
+  if(Math.abs(dx) > 45) go(dx < 0 ? idx+1 : idx-1);  // physical swipe direction
+}, {passive:true});
+</script>
+</body>
+</html>
